@@ -7,7 +7,7 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
+        stage('Git Clone') {
             steps {
                 checkout scm
             }
@@ -29,7 +29,7 @@ pipeline {
             }
         }
 
-        stage('Run Container') {
+        stage('Run') {
             steps {
                 dir('POV-JAVA') {
                     bat 'docker rm -f test-pos 2>NUL || ver >NUL\ndocker run --name test-pos -d -p 8585:8282 tp30-pos:%BUILD_NUMBER%'
@@ -37,5 +37,11 @@ pipeline {
             }
         }
     }
-}
 
+    post {
+        always {
+            junit 'POV-JAVA/target/surefire-reports/*.xml'
+            archiveArtifacts artifacts: 'POV-JAVA/target/*.jar', fingerprint: true
+        }
+    }
+}
